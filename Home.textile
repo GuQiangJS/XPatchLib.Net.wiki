@@ -1,0 +1,71 @@
+h2. XPatchLib - .Net 增量内容 XML 序列化器
+
+本项目旨在基于.Net Framework创建一套 将指定的两个同一类型的对象实例间增量的内容序列化为 XML 文档，也可以将增量的 XML 文档反序列化并附加至原始的对象实例上 的工具。 
+
+
+h3. *Example*
+
+让我们看一个很简单的例子。开始，我们定义了一个简单的CreditCard类：
+<pre><code>public class CreditCard
+{
+    public string CardExpiration { get; set; }
+    public string CardNumber { get; set; }
+    public override bool Equals(object obj)
+    {
+        CreditCard card = obj as CreditCard;
+        if (card == null)
+        {
+            return false;
+        }
+        return string.Equals(this.CardNumber, card.CardNumber) && string.Equals(this.CardExpiration, card.CardExpiration);
+    }
+}</code></pre>
+以下代码说明如何在两个不同内容之间的CreditCard实例间记录变化信息（增量内容）
+首先创建两个类型相同，但内容不同的CreditCard对象。
+<pre><code>CreditCard card1 = new CreditCard()
+{
+    CardExpiration = "05/12",
+    CardNumber = "0123456789"
+};
+CreditCard card2 = new CreditCard()
+{
+    CardExpiration = "05/17",
+    CardNumber = "9876543210"
+};</code></pre>
+
+调用XPatchSerializer对两个对象的增量内容进行序列化
+<pre><code>XPatchSerializer serializer = new XPatchSerializer(typeof(CreditCard));
+string context = string.Empty;
+using (MemoryStream stream = new MemoryStream())
+{
+    serializer.Divide(stream, card1, card2);
+    stream.Position = 0;
+    using (StreamReader stremReader = new StreamReader(stream, Encoding.UTF8))
+    {
+        context = stremReader.ReadToEnd();
+    }
+}</code></pre>
+经过执行以上代码，context的内容将为：
+<pre><code><?xml version=""1.0"" encoding=""utf-8""?>
+<CreditCard>
+  <CardExpiration>05/17</CardExpiration>
+  <CardNumber>9876543210</CardNumber>
+</CreditCard></code></pre>
+通过以上代码，我们实现了两个同类型的对象实例间，增量的序列化。记录了两个对象之间增量的内容。
+下面将介绍如何将已序列化的增量内容附加回原始对象实例，使其与修改后的对象实例形成两个值相同的对象实例。
+<pre><code>CreditCard card3 = null;
+XPatchSerializer serializer = new XPatchSerializer(typeof(CreditCard));
+using (StringReader reader = new StringReader(changedContext))
+{
+    card3 = serializer.Combine(reader, card1) as CreditCard;
+}</code></pre>
+经过以上代码，可以使新增的 card3 实例的 CardExpiration 属性的值由card1实例中的 "05/12" 变更为增量内容中记录的 "05/17"，CardNumber的值也由card1实例中的"0123456789"变更为了增量内容中记录的"9876543210"。如果使用值比较的方式比较 card3 和 card2 两个实例，会发现这两个实例完全相同。
+
+
+h3. *Download*
+
+"Download the latest version.":https://www.nuget.org/packages/XPatchLib/
+
+h3. *Documentation*
+
+"Read the documentation.":http://www.cnblogs.com/guqiangjs/p/4616442.html

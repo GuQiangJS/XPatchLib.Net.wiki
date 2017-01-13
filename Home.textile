@@ -54,6 +54,8 @@ using (MemoryStream stream = new MemoryStream())
 </CreditCard>
 </code></pre>
 通过以上代码，我们实现了两个同类型的对象实例间，增量的序列化。记录了两个对象之间增量的内容。
+
+
 下面将介绍如何将已序列化的增量内容附加回原始对象实例，使其与修改后的对象实例形成两个值相同的对象实例。
 <pre><code>CreditCard card3 = null;
 XPatchSerializer serializer = new XPatchSerializer(typeof(CreditCard));
@@ -64,9 +66,12 @@ using (StringReader reader = new StringReader(changedContext))
 经过以上代码，可以使新增的 card3 实例的 CardExpiration 属性的值由card1实例中的 "05/12" 变更为增量内容中记录的 "05/17"，CardNumber的值也由card1实例中的"0123456789"变更为了增量内容中记录的"9876543210"。如果使用值比较的方式比较 card3 和 card2 两个实例，会发现这两个实例完全相同。
 
 
+
 h3. *Download*
 
 "Download the latest version.":https://www.nuget.org/packages/XPatchLib/
+
+
 
 h3. *Documentation*
 
